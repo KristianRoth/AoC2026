@@ -1,3 +1,7 @@
 .DS_Store
 *.vcb.tmp
 *.vcbmem
+build/
+input.txt
+example.txt
+!days/day0/input.txt
