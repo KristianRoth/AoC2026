@@ -1,2 +1,4 @@
-# GitHub colours .s files with its ARM grammar (it defaults to an x86 one). That grammar knows ; comments only.
-*.s linguist-language=armasm
+# Linguist got an "ARM Assembly" language on 2026-11-26, whose grammar colours this code well (and
+# knows ; comments, not //). On 2026-12-03 github.com did not have it yet: with the line below
+# enabled, every .s file was shown without any colour. Try again later by removing the leading "# ":
+# *.s linguist-language=armasm
