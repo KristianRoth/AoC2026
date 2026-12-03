@@ -204,7 +204,7 @@ More memory than a fixed `.space`: system call `mmap` (next section).
 
 ## 6. System calls
 
-The number goes in `x16`, the arguments in `x0`, `x1`, …, then `svc #0x80`. The result comes back in `x0`. **When the call fails, the carry flag is set and `x0` holds an error number**, so `b.cs` after the `svc` catches it. A call may change `x0`, `x1`, `x16` and `x17`; it leaves `x19`–`x28` alone.
+The number goes in `x16`, the arguments in `x0`, `x1`, …, then `svc #0x80`. The `0x80` itself means nothing: macOS ignores the number after `svc` (`svc #0` works the same, tried 2026-12-01). It is a convention inherited from the Intel instruction `int 0x80`. The result comes back in `x0`. **When the call fails, the carry flag is set and `x0` holds an error number**, so `b.cs` after the `svc` catches it. A call may change `x0`, `x1`, `x16` and `x17`; it leaves `x19`–`x28` alone.
 
 | Call | `x16` | Arguments | Result in `x0` |
 |---|---|---|---|
@@ -241,12 +241,13 @@ lldb ../../build/day1-part1 -- input.txt
 
 | Engine habit | lldb |
 |---|---|
-| The Breakpoint; `--break-addr` | `b part1.s:91` stops before the instruction on line 91. `b _main` stops at the start. |
+| The Breakpoint; `--break-addr` | `b part1.s:91` stops before the instruction on line 91. `b main` stops at the start (lldb drops the leading underscore of `_main`). |
 | Run | `run`. After a stop, `c` continues. |
 | One tick at a time | `si` runs one instruction. `ni` does too, but runs a whole `bl` call as one step. `finish` runs to the end of the current subroutine. |
 | `--watch` a word | `register read x20 x21` in hex; `register read -f d x20` in decimal; `register read` for all. |
 | `--dump-vmem` | `x/8gx $x1`: 8 words of 8 bytes in hex at the address in x1. `x/16cb $x22`: 16 bytes as characters. `x/s $x0`: a text up to its zero byte. |
 | `--verbose` (every change to a word) | `watchpoint set expression -l c -w write -s 8 -- $x12` stops whenever the 8 bytes at the address in x12 are written. Memory only: a register cannot be watched, step instead. |
+| A word at a label | A label's name is not accepted as an address. Name it once: `expr -l c -- char *$b = (char*)&buffer`, then `x/16cb $b`. Or `image lookup -s buffer` prints its address. |
 | | `expr -l c -- $x23 - $x22` calculates with registers (the `-l c` is needed in an assembly program). |
 | | `breakpoint list`, `breakpoint delete 1`, `kill`, `q`. |
 

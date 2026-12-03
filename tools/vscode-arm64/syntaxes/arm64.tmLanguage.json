@@ -1,0 +1,119 @@
+{
+  "name": "ARM64 assembly",
+  "scopeName": "source.arm64",
+  "patterns": [
+    {
+      "name": "comment.line.double-slash.arm64",
+      "match": "//.*$"
+    },
+    {
+      "name": "comment.block.arm64",
+      "begin": "/\\*",
+      "end": "\\*/"
+    },
+    {
+      "name": "string.quoted.double.arm64",
+      "begin": "\"",
+      "end": "\"|$",
+      "patterns": [
+        {
+          "name": "constant.character.escape.arm64",
+          "match": "\\\\."
+        }
+      ]
+    },
+    {
+      "name": "constant.character.arm64",
+      "match": "#?'(\\\\.|[^\\\\'])'"
+    },
+    {
+      "name": "comment.line.semicolon.arm64",
+      "match": ";.*$"
+    },
+    {
+      "match": "^\\s*([A-Za-z_.$][A-Za-z0-9_.$]*)(:)",
+      "captures": {
+        "1": {
+          "name": "entity.name.type.label.arm64"
+        },
+        "2": {
+          "name": "punctuation.separator.arm64"
+        }
+      }
+    },
+    {
+      "match": "(?:^|(?<=:))\\s*(\\.macro)\\s+([A-Za-z_.$][A-Za-z0-9_.$]*)",
+      "captures": {
+        "1": {
+          "name": "storage.type.directive.arm64"
+        },
+        "2": {
+          "name": "string.unquoted.macro.arm64"
+        }
+      }
+    },
+    {
+      "match": "(?:^|(?<=:))\\s*(\\.(?:equ|set))\\s+([A-Za-z_.$][A-Za-z0-9_.$]*)",
+      "captures": {
+        "1": {
+          "name": "storage.type.directive.arm64"
+        },
+        "2": {
+          "name": "variable.other.constant.arm64"
+        }
+      }
+    },
+    {
+      "name": "storage.type.directive.arm64",
+      "match": "(?:^|(?<=:))\\s*\\.[A-Za-z_][A-Za-z0-9_]*\\b"
+    },
+    {
+      "match": "(?i)(?:^|(?<=:))\\s*(b(?:\\.[a-z]{2})?|bl|br|blr|ret|cbz|cbnz|tbz|tbnz|svc)\\b(?![:.$@\\w])",
+      "captures": {
+        "1": {
+          "name": "keyword.control.flow.arm64"
+        }
+      }
+    },
+    {
+      "match": "(?:^|(?<=:))\\s*([A-Za-z_][A-Za-z0-9_]*(?:\\.[A-Za-z]{2})?)\\b(?![:.$@\\w])",
+      "captures": {
+        "1": {
+          "name": "keyword.other.mnemonic.arm64"
+        }
+      }
+    },
+    {
+      "name": "variable.language.register.arm64",
+      "match": "(?i)\\b(?:[xw](?:[12][0-9]|30|[0-9])|sp|wsp|xzr|wzr|lr|fp)\\b"
+    },
+    {
+      "name": "keyword.operator.relocation.arm64",
+      "match": "@(?:PAGEOFF|PAGE|GOTPAGEOFF|GOTPAGE)\\b"
+    },
+    {
+      "name": "keyword.operator.shift.arm64",
+      "match": "(?i)\\b(?:lsl|lsr|asr|ror|[us]xt[bhwx])\\b(?=\\s*#)"
+    },
+    {
+      "name": "constant.language.condition.arm64",
+      "match": "(?i)(?<=,)\\s*(?:eq|ne|cs|hs|cc|lo|mi|pl|vs|vc|hi|ls|ge|lt|gt|le)\\s*(?=$|//|;)"
+    },
+    {
+      "name": "constant.numeric.arm64",
+      "match": "#?-?\\b(?:0[xX][0-9A-Fa-f]+|0[bB][01]+|[0-9]+)\\b"
+    },
+    {
+      "match": "(#)([A-Za-z_$][A-Za-z0-9_.$]*)",
+      "captures": {
+        "2": {
+          "name": "variable.other.constant.arm64"
+        }
+      }
+    },
+    {
+      "name": "entity.name.type.label.arm64",
+      "match": "(?<![A-Za-z0-9_.$#@'])(?:[A-Za-z_$]|\\.[A-Za-z_$])[A-Za-z0-9_.$]*"
+    }
+  ]
+}

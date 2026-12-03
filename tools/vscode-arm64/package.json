@@ -1,0 +1,63 @@
+{
+  "name": "arm64-macos-asm",
+  "displayName": "ARM64 assembly (macOS)",
+  "description": "Colours ARM64 assembly as Apple's assembler reads it, jumps from a name to its definition, and explains each instruction with a link to its manual page.",
+  "version": "0.1.0",
+  "publisher": "local",
+  "license": "MIT",
+  "engines": {
+    "vscode": "^1.75.0"
+  },
+  "main": "./extension.js",
+  "contributes": {
+    "languages": [
+      {
+        "id": "arm64",
+        "aliases": [
+          "ARM64 assembly",
+          "arm64"
+        ],
+        "extensions": [
+          ".s"
+        ],
+        "configuration": "./language-configuration.json"
+      }
+    ],
+    "grammars": [
+      {
+        "language": "arm64",
+        "scopeName": "source.arm64",
+        "path": "./syntaxes/arm64.tmLanguage.json"
+      }
+    ],
+    "configurationDefaults": {
+      "[arm64]": {
+        "editor.formatOnSave": true,
+        "editor.defaultFormatter": "local.arm64-macos-asm",
+        "editor.insertSpaces": true,
+        "editor.tabSize": 4,
+        "editor.semanticHighlighting.enabled": true
+      }
+    },
+    "semanticTokenScopes": [
+      {
+        "language": "arm64",
+        "scopes": {
+          "macro": [
+            "string.unquoted.macro.arm64"
+          ],
+          "equ": [
+            "constant.language.equ.arm64"
+          ]
+        }
+      }
+    ],
+    "semanticTokenTypes": [
+      {
+        "id": "equ",
+        "superType": "variable",
+        "description": "A constant named with .equ, .set or NAME = value"
+      }
+    ]
+  }
+}

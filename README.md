@@ -31,4 +31,5 @@ Puzzle inputs and examples are not in the repository (Advent of Code asks that t
 
 - [`docs/arm64-macos.md`](docs/arm64-macos.md): a reference for ARM64 assembly on macOS (registers, instructions, system calls, lldb).
 - [`days/day0/part1.s`](days/day0/part1.s): a worked example that adds up the numbers in a file (`make day=0 part=1`).
+- [`tools/vscode-arm64/`](tools/vscode-arm64/README.md): a VS Code extension for these files (colours, go to definition, a hover with each instruction's manual page).
 - [`specs/arm64-assembly-setup.md`](specs/arm64-assembly-setup.md): how this setup was decided.
