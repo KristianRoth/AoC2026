@@ -88,7 +88,7 @@ function uses(lines, name) {
 // The comment block directly above a line, as text ('' when there is none).
 function commentAbove(lines, line) {
   const out = [];
-  for (let i = line - 1; i >= 0 && /^\s*\/\//.test(lines[i]); i--) out.unshift(lines[i].replace(/^\s*\/\/ ?/, ''));
+  for (let i = line - 1; i >= 0 && /^\s*(?:;|\/\/)/.test(lines[i]); i--) out.unshift(lines[i].replace(/^\s*(?:;|\/\/) ?/, ''));
   return out.join('\n');
 }
 

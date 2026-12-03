@@ -1,0 +1,2 @@
+# GitHub colours .s files with its ARM grammar (it defaults to an x86 one). That grammar knows ; comments only.
+*.s linguist-language=armasm

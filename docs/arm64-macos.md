@@ -5,17 +5,17 @@ For someone who has written assembly for their own CPU but not for ARM64. Every 
 ## 1. The smallest program
 
 ```
-.global _main               // make the name visible to the linker
-.align 2                    // instructions start at a multiple of 4 (2^2)
-_main:                      // the program starts here
-    mov     x0, #1          // 1 = standard output
-    adrp    x1, text@PAGE   // x1 = the address of text (two steps, section 5)
+.global _main               ; make the name visible to the linker
+.align 2                    ; instructions start at a multiple of 4 (2^2)
+_main:                      ; the program starts here
+    mov     x0, #1          ; 1 = standard output
+    adrp    x1, text@PAGE   ; x1 = the address of text (two steps, section 5)
     add     x1, x1, text@PAGEOFF
-    mov     x2, #6          // 6 bytes
-    mov     x16, #4         // system call 4: write
-    svc     #0x80           // ask the kernel
-    mov     x0, #0          // status 0
-    mov     x16, #1         // system call 1: exit
+    mov     x2, #6          ; 6 bytes
+    mov     x16, #4         ; system call 4: write
+    svc     #0x80           ; ask the kernel
+    mov     x0, #0          ; status 0
+    mov     x16, #1         ; system call 1: exit
     svc     #0x80
 
 .data
@@ -25,7 +25,7 @@ text:
 
 Build and run it as `days/day1/part1.s` with `make day=1 part=1` (it needs an `input.txt` beside it, which may be empty).
 
-- A comment starts with `//`. A `;` also starts one.
+- A comment starts with `;`. A `//` also starts one, but GitHub's ARM colouring only knows `;`, so this repository uses `;`.
 - A label is a name and a colon. A label that is not made `.global` is still usable everywhere in the file.
 - Numbers: `#10`, `#0x1F`, `#'a'` (the character's code), `#-1`.
 
@@ -58,18 +58,18 @@ These roles are a convention between pieces of code. Inside your own program you
 
 ```
     mov     x0, #20
-    bl      twice_plus_one      // x30 = address of the next instruction; jump
-    ...                         // here x0 is 41
+    bl      twice_plus_one      ; x30 = address of the next instruction; jump
+    ...                         ; here x0 is 41
 
-add_one:                        // a leaf: it calls nothing
+add_one:                        ; a leaf: it calls nothing
     add     x0, x0, #1
-    ret                         // jump to the address in x30
+    ret                         ; jump to the address in x30
 
-twice_plus_one:                 // calls add_one, so it must save x30
-    stp     x29, x30, [sp, #-16]!   // sp = sp - 16; store x29 and x30 there
+twice_plus_one:                 ; calls add_one, so it must save x30
+    stp     x29, x30, [sp, #-16]!   ; sp = sp - 16; store x29 and x30 there
     lsl     x0, x0, #1
-    bl      add_one             // this overwrites x30
-    ldp     x29, x30, [sp], #16     // load them back; sp = sp + 16
+    bl      add_one             ; this overwrites x30
+    ldp     x29, x30, [sp], #16     ; load them back; sp = sp + 16
     ret
 ```
 
@@ -106,8 +106,8 @@ Almost every instruction has the form `op destination, source1, source2`, and on
 There is no remainder instruction. Remainder of x9 ÷ x10:
 
 ```
-    udiv    x11, x9, x10        // x11 = x9 / x10
-    msub    x12, x11, x10, x9   // x12 = x9 - x11 * x10
+    udiv    x11, x9, x10        ; x11 = x9 / x10
+    msub    x12, x11, x10, x9   ; x12 = x9 - x11 * x10
 ```
 
 ### Bits
@@ -174,28 +174,28 @@ Numbers are stored low byte first. A text file is bytes: read it with `ldrb`.
 ## 5. Data
 
 ```
-.data                           // memory that starts with given contents
-table:   .quad  100, 200        // two 8-byte words
-small:   .long  7               // 4 bytes (.short 2 bytes, .byte 1 byte)
-text:    .ascii "hi\n"          // bytes, no terminating zero (.asciz adds one)
-.equ text_length, . - text      // a constant: this address minus text's
+.data                           ; memory that starts with given contents
+table:   .quad  100, 200        ; two 8-byte words
+small:   .long  7               ; 4 bytes (.short 2 bytes, .byte 1 byte)
+text:    .ascii "hi\n"          ; bytes, no terminating zero (.asciz adds one)
+.equ text_length, . - text      ; a constant: this address minus text's
 
-.bss                            // memory that starts as zeros, costs no file space
+.bss                            ; memory that starts as zeros, costs no file space
 counter: .space 8
-buffer:  .space 0x10000         // 64 KiB
+buffer:  .space 0x10000         ; 64 KiB
 
-.text                           // back to code
+.text                           ; back to code
 .align 2
 ```
 
 An instruction is 4 bytes, so it cannot hold a 64-bit address. A label's address is made in two instructions, and this pair is needed for every label in `.data` or `.bss`:
 
 ```
-    adrp    x12, counter@PAGE           // the 4 KiB page the label is in
-    add     x12, x12, counter@PAGEOFF   // plus its place in the page
-    ldr     x13, [x12]                  // counter's value
+    adrp    x12, counter@PAGE           ; the 4 KiB page the label is in
+    add     x12, x12, counter@PAGEOFF   ; plus its place in the page
+    ldr     x13, [x12]                  ; counter's value
     add     x13, x13, #1
-    str     x13, [x12]                  // counter = counter + 1
+    str     x13, [x12]                  ; counter = counter + 1
 ```
 
 `.equ NAME, value` gives a number a name, as `pointer` did in `.vcbasm`; use it as `#NAME`.

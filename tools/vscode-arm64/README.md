@@ -2,7 +2,7 @@
 
 For the `.s` files of this repository, in the syntax Apple's assembler reads.
 
-- **Colours:** macros (the name after `.macro` and every call), labels, instructions (jumps and `svc` in their own colour), registers, directives, numbers, characters, strings, `@PAGE`/`@PAGEOFF`, and both comment forms (`//` and `;`).
+- **Colours:** macros (the name after `.macro` and every call), labels, instructions (jumps and `svc` in their own colour), registers, directives, numbers, characters, strings, `@PAGE`/`@PAGEOFF`, and both comment forms (`;`, which this repository uses and Cmd+/ inserts, and `//`).
 - **Macro names and `.equ` constants** have colours of their own, where defined and where used. The colours come from the theme: macros use the theme's string colour and constants its language-constant colour (cyan and yellow in Solarized Dark). To choose your own, add rules for `macro:arm64` and `equ:arm64` under `editor.semanticTokenColorCustomizations` in your settings.
 - **Go to definition** (Cmd-click or F12) on a label, a macro call, or a name given by `.equ`, `.set` or `NAME = value`. **Find all references** (Shift-F12) and the **outline** (Cmd-Shift-O) work too. One file at a time, since every program here is self-contained.
 - **Completion** at the start of a statement, two ways: by the start of a name (`ma` offers `madd`), or by words about what you want (`read from memory` offers `ldr`, `ldrb` …; `jump if equal` offers `b.eq`). Choosing an item replaces the whole phrase. It covers the instructions, the directives and the file's macros. If the list is not open, Ctrl+Space or Option+Esc opens it.

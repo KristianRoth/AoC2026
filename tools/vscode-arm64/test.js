@@ -14,6 +14,7 @@ assert.strictEqual(lines[defs.get('read_piece')[0].line].trim(), 'read_piece:');
 assert.strictEqual(uses(lines, 'buffer').length, 5); // 4 in adrp/add pairs + the definition
 assert.strictEqual(uses(lines, 'fail').length, 4);    // 3 branches + the definition, none from "fail" in comments
 assert(commentAbove(lines, defs.get('next_byte')[0].line).includes('for each byte'));
+assert.strictEqual(commentAbove(['; one', ';', '// two', 'x:'], 3), 'one\n\ntwo');
 
 assert.deepStrictEqual(mnemonic('    madd    x21, x21, x24, x9   // NUM'), { word: 'madd', start: 4, end: 8 });
 assert.strictEqual(mnemonic('loop: b.lo  next_byte').word, 'b.lo');
