@@ -21,8 +21,9 @@ days/day1/part2.s
 | Day | Part | Program | Run time | As a command |
 |---|---|---|---|---|
 | 1 | 1 | [`days/day1/part1.s`](days/day1/part1.s) | 0.14 ms (139,529 ns) | 1.4 ms |
+| 1 | 2 | [`days/day1/part2.s`](days/day1/part2.s) | 0.15 ms (146,195 ns) | 1.5 ms |
 
-- **Run time** is from the program's first instruction until the answer is printed: opening and reading the input, the computation, and the output. It is the fastest of 5,000 runs (the median was 161,533 ns).
+- **Run time** is from the program's first instruction until the answer is printed: opening and reading the input, the computation, and the output. It is the fastest of 5,000 runs (the medians were 161,533 ns and 170,522 ns).
 - **As a command** is the time to start the program, run it and see it exit, the fastest of 3,000 runs. Nearly all of it is macOS starting a process: a program that only exits takes 1.3 ms.
 - Measured on 2026-12-04 on an Apple M5 with macOS 26.6, on the owner's puzzle input (1,976 lines).
 
