@@ -16,6 +16,26 @@ days/day1/part2.s
 5. **Self-contained files.** Each `partM.s` is a complete program. A routine used on several days is copied.
 6. **No reference solver.** The assembly program is the only solver; a wrong answer is debugged in the assembly.
 
+## Solved
+
+| Day | Part | Program | Run time | As a command |
+|---|---|---|---|---|
+| 1 | 1 | [`days/day1/part1.s`](days/day1/part1.s) | 0.14 ms (139,529 ns) | 1.4 ms |
+
+- **Run time** is from the program's first instruction until the answer is printed: opening and reading the input, the computation, and the output. It is the fastest of 5,000 runs (the median was 161,533 ns).
+- **As a command** is the time to start the program, run it and see it exit, the fastest of 3,000 runs. Nearly all of it is macOS starting a process: a program that only exits takes 1.3 ms.
+- Measured on 2026-12-04 on an Apple M5 with macOS 26.6, on the owner's puzzle input (1,976 lines).
+
+The run time is read from the processor's own timer, which a program can read without a system call and which counts nanoseconds on this machine. A temporary copy of the program gets one line at its start and three before its exit:
+
+```
+    mrs     x27, cntvct_el0         ; at _main: the timer now
+
+    mrs     x0, cntvct_el0          ; before the exit
+    sub     x0, x0, x27             ; nanoseconds since the start
+    bl      print
+```
+
 ## Running
 
 ```
