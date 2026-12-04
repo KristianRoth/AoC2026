@@ -2,11 +2,12 @@
 .equ SYS_READ,  3
 .equ SYS_WRITE, 4
 .equ SYS_OPEN,  5
-.equ BUFFER_SIZE, 0x10000               ; 64 KiB
+.equ BUFFER_SIZE, 0x1000000
 .equ NUM_BUFFER_SIZE, 0x20
+.equ COUNTS_SIZE, 0x1000
 .equ DIGITS,    10
 
-.macro address_of reg mem
+.macro adr_of reg mem
     adrp    \reg, \mem@PAGE
     add     \reg, \reg, \mem@PAGEOFF
 .endm
@@ -38,11 +39,8 @@
 .global _main
 .align 2
 
-; At the start x0 is the number of words on the command line (the program's
-; name counts) and x1 points at a table of their addresses, 8 bytes each.
-;
-;   if no file name was given: fail
-;   FD = open(file name); SUM = 0; NUM = 0
+; At the start x0 is the number of words
+; x1 points at a table of their addresses, 8 bytes each.
 _main:
     cmp     x0, #2                      ; fewer than 2 words: no file name
     b.lt    fail
@@ -57,23 +55,73 @@ _main:
     mov     x21, #0                     ; NUM = 0
     mov     x16, #SYS_READ
     mov     x0, x19
-    adrp    x1, buffer@PAGE
-    add     x1, x1, buffer@PAGEOFF
+    adr_of  x1, buffer
     mov     x2, #BUFFER_SIZE
     svc     #0x80
 
-    address_of x1, buffer
-    mov     x2, #'\n'
-    bl      parse_num_ending_in
-    bl      print
-    mov     x2, #'\n'
-    bl      parse_num_ending_in
-    bl      print
-    mov     x2, #'\n'
-    bl      parse_num_ending_in
-    bl      print
-    exit
+    mov     x20, #0                     ; MAX_NUM_1   = 0
+    mov     x21, #0                     ; MAX_COUNT_1 = 0
+    mov     x22, #0                     ; MAX_NUM_2   = 0
+    mov     x23, #0                     ; MAX_COUNT_2 = 0
+    mov     x24, #0                     ; MAX_NUM_3   = 0
+    mov     x25, #0                     ; MAX_COUNT_3 = 0
 
+    adr_of  x1, buffer                  ; x1 = *buffer
+buffer_loop:
+    ldr     x9, [x1]                    ; x9 = buffer[n]
+    cbz     x9, buffer_loop_end         ; if buffer at end break
+    mov     x2, #'\n'                   ; set break char for parse_num_ending_in
+    bl      parse_num_ending_in         ; x0 = parsein(buffer.split('\n')[0])
+    push    x1, x29                     ; store buffer location to stack
+
+    adr_of  x1, counts                  ; x1 = *counts
+count_loop:
+    ldp     x9, x10, [x1], #16          ; x9 = id, x10 = count
+    cmp     x9, x0
+    b.eq    found_count                 ; if id == id found
+    cbz     x9, found_count             ; if not found add to end
+    b       count_loop
+found_count:
+    add     x10, x10, #1                ; increment count
+    stp     x0, x10, [x1, #-16]         ; store new count
+    pop     x1, x29                     ; restore pointer to buffer
+    b       buffer_loop
+buffer_loop_end:
+
+    adr_of  x1, counts                  ; x1 = *counts
+max_loop:
+    ldp     x9, x10, [x1], #16          ; x9 = id, x10 = count
+    cbz     x9, max_loop_end            ; if counts done break
+
+    cmp     x10, x21
+    b.lo    second_largest              ; if count < largest jump next check
+    mov     x24, x22                    ; move 2nd largest to 3rd largest
+    mov     x25, x23
+    mov     x22, x20                    ; move 1st largest to 2nd largest
+    mov     x23, x21
+    mov     x20, x9                     ; record new largest
+    mov     x21, x10
+    b       max_loop
+second_largest:
+    cmp     x10, x23
+    b.lo    third_largest               ; if count < 2nd largest jump next check
+    mov     x24, x22                    ; move 2nd largest to 3rd largest
+    mov     x25, x23
+    mov     x22, x9                     ; record new 2nd largest
+    mov     x23, x10
+    b       max_loop
+third_largest:
+    cmp     x10, x25
+    b.lo    max_loop                    ; if count < 2nd largest jump next id
+    mov     x24, x9                     ; record new 3rd largest
+    mov     x25, x10
+    b       max_loop
+max_loop_end:
+
+    mul     x0, x20, x22                ; x0 = 1st largest * 2nd largest
+    mul     x0, x0, x24                 ; x0 = x0 * 3rd largest
+    bl      print                       ; print answer
+    exit
 
 ; x0 return Parsed number
 ; x1 Address of mem => Address after Ending byte
@@ -82,16 +130,16 @@ _main:
 ; Take adress at x1 and search a byte in x2 and parse until it as num and store it in x0
 ; x0 = parse_in(x1.split(x2)[0])
 parse_num_ending_in:
-    push    x30, x30
-    mov     x19, x1
-    bl      find_byte
-    sub     x2, x1, x19                 ; x2 = [First \n] - [start of num]
-    sub     x2, x2, #1                  ; x2--
-    mov     x1, x19                     ; x1 = Start of num
-    bl      parse_num
-    add     x1, x1, x2
+    push    x30, x30                    ; store PC
+    mov     x19, x1                     ; store mem address
+    bl      find_byte                   ; locate ending byte
+    sub     x2, x1, x19                 ; x2 = [ending byte] - [start of num]
+    sub     x2, x2, #1                  ; x2--, x2 = length of num
+    mov     x1, x19                     ; x1 restore the start of num
+    bl      parse_num                   ; parse the num mith x1, x2 correct
+    add     x1, x1, x2                  ; move x1 to next num
     add     x1, x1, #1
-    pop     x30, x29
+    pop     x30, x29                    ; restore PC
     ret
 
 ; x0 return Parsed number
@@ -118,12 +166,15 @@ parse_num_loop:
 
 ; x1 start of memory => Address of first byte matching x2
 ;
-; advances x1 until it reads byte in x2
+; advances x1 until it reads byte in x2 or null byte
 find_byte:
-    ldrb    w9, [x1], #1
-    cmp     x9, x2
-    b.ne    find_byte
+    ldrb    w9, [x1], #1                ; load char
+    cbz     x9, null_found              ; if end of string break
+    cmp     x9, x2                      ; if found break
+    b.ne    find_byte                   ; loop
+null_found:
     ret
+
 
 ; write the message to standard error; exit(1)
 fail:
@@ -207,3 +258,5 @@ buffer:
     .space  BUFFER_SIZE
 num_buffer:
     .space  NUM_BUFFER_SIZE
+counts:
+    .space  COUNTS_SIZE*16

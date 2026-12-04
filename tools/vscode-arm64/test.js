@@ -94,7 +94,7 @@ assert.strictEqual(format('a:\r\nret\r\n'), 'a:\r\n    ret\r\n');
 
 // Every instruction the worked example and the reference use has an entry with a link.
 const table = require('./instructions.json');
-const { lookup } = require('./instructions');
+const { lookup, describe } = require('./instructions');
 const used = new Set(lines.map(l => mnemonic(l)).filter(Boolean).map(m => m.word));
 for (const m of fs.readFileSync(path.join(__dirname, '../../docs/arm64-macos.md'), 'utf8').matchAll(/`([a-z]+(?:\.[a-z]{2})?)(?: [^`]*)?`/g))
   if (lookup(m[1])) used.add(m[1]);
@@ -106,7 +106,12 @@ for (const word of used) {
 assert(lookup('add', ' x0, x1, #1').url.endsWith('add_addsub_imm.html'));
 assert(lookup('add', ' x0, x1, x2').url.endsWith('add_addsub_shift.html'));
 assert(lookup('b.lo').summary.includes('unsigned'));
-for (const [word, entry] of Object.entries(table.instructions)) assert(entry.summary && entry.url, `incomplete entry ${word}`);
+for (const [word, entry] of Object.entries(table.instructions)) {
+  assert(entry.summary && entry.url && entry.title && entry.notes.length, `incomplete entry ${word}`);
+  assert(entry.forms.length && entry.forms.every(f => f.length === 2 && (word === 'b.cond' || f[0].split(' ')[0] === word)), `forms of ${word}`);
+}
+assert(describe('madd', lookup('madd')).includes('madd x0, x1, x2, x3  ; x0 = x1 * x2 + x3'));
+assert(describe('b.lo', lookup('b.lo')).includes('b.lo label  ; jump when lower, unsigned <'));
 
 // Every directive in the worked example has a tooltip.
 for (const l of lines) {

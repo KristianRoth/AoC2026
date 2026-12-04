@@ -25,7 +25,7 @@ make build day=1 part=1      # build only, for lldb
 make clean
 ```
 
-Puzzle inputs and examples are not in the repository (Advent of Code asks that they are not published): save yours as `days/dayN/input.txt` and `example.txt`.
+The programs read `days/dayN/input.txt` and `example.txt`. Git ignores both names (Advent of Code asks that inputs are not published); day 1's input is in the repository by the owner's choice, added with `git add -f`.
 
 ## Where to look
 

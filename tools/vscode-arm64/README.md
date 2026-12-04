@@ -7,7 +7,7 @@ For the `.s` files of this repository, in the syntax Apple's assembler reads.
 - **Go to definition** (Cmd-click or F12) on a label, a macro call, or a name given by `.equ`, `.set` or `NAME = value`. **Find all references** (Shift-F12) and the **outline** (Cmd-Shift-O) work too. One file at a time, since every program here is self-contained.
 - **Completion** at the start of a statement, two ways: by the start of a name (`ma` offers `madd`), or by words about what you want (`read from memory` offers `ldr`, `ldrb` …; `jump if equal` offers `b.eq`). Choosing an item replaces the whole phrase. It covers the instructions, the directives and the file's macros. If the list is not open, Ctrl+Space or Option+Esc opens it.
 - **Hover:**
-  - on an instruction: one line on what it does and a link to its manual page. Where the manual has one page per form, an operand with `#` picks the immediate form's page.
+  - on an instruction: its name, every form it is written in with what each form does (as commented example lines), notes on flags and pitfalls, and a link to its manual page. Where the manual has one page per form, an operand with `#` picks the immediate form's page.
   - on a directive (`.data`, `.equ`, `.space` …) or `@PAGE`/`@PAGEOFF`: what it means.
   - on a register: what it is for by convention (`x18` is reserved, `x16` carries the system call number).
   - on a name: its definition line and the comment above it.

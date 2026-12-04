@@ -1,6 +1,6 @@
 const vscode = require('vscode');
 const { NAME, macros, macroUses, constantTokens, definitions, mnemonic, uses, commentAbove } = require('./lib');
-const { lookup, table } = require('./instructions');
+const { lookup, describe, table } = require('./instructions');
 const { format } = require('./format');
 const { search, typedStatement } = require('./search');
 
@@ -114,7 +114,7 @@ function activate(context) {
         if (m && position.character >= m.start && position.character <= m.end) {
           const entry = lookup(m.word, name.line.slice(m.end).replace(/\/\/.*$|;.*$/, ''));
           if (entry) {
-          const text = new vscode.MarkdownString(`**\`${m.word}\`** ${entry.summary}\n\n[${table.manual.name}](${entry.url})`);
+          const text = new vscode.MarkdownString(`${describe(m.word, entry)}\n\n[${table.manual.name}](${entry.url})`);
           for (const extra of table.manual.also || []) text.appendMarkdown(` · [${extra.name}](${extra.url})`);
           return new vscode.Hover(text, new vscode.Range(position.line, m.start, position.line, m.end));
           }

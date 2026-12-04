@@ -50,281 +50,1057 @@
    "summary": "Copy: `mov x0, x1` or a constant `mov x0, #5`. An alias: of `orr` with the zero register for a register, of `movz`/`movn` for a constant.",
    "url": "https://www.scs.stanford.edu/~zyedidia/arm64/mov_orr_log_shift.html",
    "immediate": "https://www.scs.stanford.edu/~zyedidia/arm64/mov_movz.html",
-   "keywords": "move copy set assign load constant value register"
+   "keywords": "move copy set assign load constant value register",
+   "title": "Move (copy)",
+   "forms": [
+    [
+     "mov x0, x1",
+     "x0 = x1"
+    ],
+    [
+     "mov x0, #1000",
+     "x0 = 1000"
+    ],
+    [
+     "mov w0, w1",
+     "32 bits; upper half of x0 becomes 0"
+    ],
+    [
+     "mov x0, sp",
+     "to or from the stack pointer"
+    ]
+   ],
+   "notes": [
+    "Flags unchanged.",
+    "Not every constant fits: 16-bit values, such values shifted, and repeating bit patterns do. For any other use `ldr x0, =value`.",
+    "An alias: of `orr` with the zero register for a register, of `movz`/`movn` for a constant."
+   ]
   },
   "movz": {
    "summary": "Set a register to a 16-bit constant, optionally shifted left by 16, 32 or 48; all other bits become 0.",
    "url": "https://www.scs.stanford.edu/~zyedidia/arm64/movz.html",
-   "keywords": "move constant set 16-bit zero"
+   "keywords": "move constant set 16-bit zero",
+   "title": "Move 16-bit constant, zero the rest",
+   "forms": [
+    [
+     "movz x0, #0x1234",
+     "x0 = 0x1234"
+    ],
+    [
+     "movz x0, #0x1234, lsl #16",
+     "x0 = 0x12340000 (shift 0, 16, 32 or 48)"
+    ]
+   ],
+   "notes": [
+    "All other bits of the register become 0. Follow with `movk` to fill in more."
+   ]
   },
   "movk": {
    "summary": "Replace 16 bits of a register with a constant (`lsl #16`, `#32`, `#48` choose which); the other bits are kept.",
    "url": "https://www.scs.stanford.edu/~zyedidia/arm64/movk.html",
-   "keywords": "move keep constant insert bits 64-bit"
+   "keywords": "move keep constant insert bits 64-bit",
+   "title": "Move 16-bit constant, keep the rest",
+   "forms": [
+    [
+     "movk x0, #0x5678",
+     "bits 0-15 of x0 = 0x5678"
+    ],
+    [
+     "movk x0, #0x5678, lsl #16",
+     "bits 16-31 (shift 0, 16, 32 or 48)"
+    ]
+   ],
+   "notes": [
+    "The other 48 bits keep their value. `movz` then up to three `movk` build any 64-bit constant."
+   ]
   },
   "add": {
    "summary": "`add x0, x1, x2`: x0 = x1 + x2. Flags unchanged (`adds` sets them). An immediate is 0 to 4095.",
    "url": "https://www.scs.stanford.edu/~zyedidia/arm64/add_addsub_shift.html",
    "immediate": "https://www.scs.stanford.edu/~zyedidia/arm64/add_addsub_imm.html",
-   "keywords": "add plus sum increment increase"
+   "keywords": "add plus sum increment increase",
+   "title": "Add",
+   "forms": [
+    [
+     "add x0, x1, x2",
+     "x0 = x1 + x2"
+    ],
+    [
+     "add x0, x1, #12",
+     "x0 = x1 + 12 (0 to 4095)"
+    ],
+    [
+     "add x0, x1, x2, lsl #4",
+     "x0 = x1 + x2 * 16"
+    ],
+    [
+     "add x1, x1, label@PAGEOFF",
+     "second half of loading a label's address"
+    ]
+   ],
+   "notes": [
+    "Flags unchanged; `adds` is the same and sets them.",
+    "The first two operands may be `sp`."
+   ]
   },
   "adds": {
    "summary": "Add and set the flags N, Z, C, V.",
    "url": "https://www.scs.stanford.edu/~zyedidia/arm64/adds_addsub_shift.html",
    "immediate": "https://www.scs.stanford.edu/~zyedidia/arm64/adds_addsub_imm.html",
-   "keywords": "add plus sum flags carry"
+   "keywords": "add plus sum flags carry",
+   "title": "Add and set the flags",
+   "forms": [
+    [
+     "adds x0, x1, x2",
+     "x0 = x1 + x2"
+    ],
+    [
+     "adds x0, x1, #12",
+     "x0 = x1 + 12"
+    ]
+   ],
+   "notes": [
+    "Sets N, Z, C, V. Carry set means the unsigned sum did not fit in 64 bits."
+   ]
   },
   "sub": {
    "summary": "`sub x0, x1, x2`: x0 = x1 − x2. Flags unchanged (`subs` sets them).",
    "url": "https://www.scs.stanford.edu/~zyedidia/arm64/sub_addsub_shift.html",
    "immediate": "https://www.scs.stanford.edu/~zyedidia/arm64/sub_addsub_imm.html",
-   "keywords": "subtract minus difference decrement decrease"
+   "keywords": "subtract minus difference decrement decrease",
+   "title": "Subtract",
+   "forms": [
+    [
+     "sub x0, x1, x2",
+     "x0 = x1 - x2"
+    ],
+    [
+     "sub x0, x1, #12",
+     "x0 = x1 - 12 (0 to 4095)"
+    ],
+    [
+     "sub x0, x1, x2, lsl #4",
+     "x0 = x1 - x2 * 16"
+    ],
+    [
+     "sub sp, sp, #32",
+     "take 32 bytes of stack"
+    ]
+   ],
+   "notes": [
+    "Flags unchanged; `subs` is the same and sets them."
+   ]
   },
   "subs": {
    "summary": "Subtract and set the flags N, Z, C, V. `cmp` is this with the result thrown away.",
    "url": "https://www.scs.stanford.edu/~zyedidia/arm64/subs_addsub_shift.html",
    "immediate": "https://www.scs.stanford.edu/~zyedidia/arm64/subs_addsub_imm.html",
-   "keywords": "subtract minus flags countdown decrement loop"
+   "keywords": "subtract minus flags countdown decrement loop",
+   "title": "Subtract and set the flags",
+   "forms": [
+    [
+     "subs x0, x1, x2",
+     "x0 = x1 - x2"
+    ],
+    [
+     "subs x0, x0, #1",
+     "x0 = x0 - 1; then b.ne loops until 0"
+    ]
+   ],
+   "notes": [
+    "Sets N, Z, C, V, like `cmp` but keeping the result. Carry set means no borrow (x1 >= x2 unsigned)."
+   ]
   },
   "neg": {
    "summary": "`neg x0, x1`: x0 = −x1. An alias of `sub` from the zero register.",
    "url": "https://www.scs.stanford.edu/~zyedidia/arm64/neg_sub_addsub_shift.html",
-   "keywords": "negate negative minus sign"
+   "keywords": "negate negative minus sign",
+   "title": "Negate",
+   "forms": [
+    [
+     "neg x0, x1",
+     "x0 = -x1"
+    ]
+   ],
+   "notes": [
+    "Flags unchanged. An alias of `sub` from the zero register."
+   ]
   },
   "mul": {
    "summary": "`mul x0, x1, x2`: x0 = x1 × x2, the low 64 bits. No immediate form. An alias of `madd` adding the zero register.",
    "url": "https://www.scs.stanford.edu/~zyedidia/arm64/mul_madd.html",
-   "keywords": "multiply times product"
+   "keywords": "multiply times product",
+   "title": "Multiply",
+   "forms": [
+    [
+     "mul x0, x1, x2",
+     "x0 = x1 * x2 (low 64 bits)"
+    ]
+   ],
+   "notes": [
+    "No constant operand: put the constant in a register first.",
+    "Flags unchanged. The same for signed and unsigned. An alias of `madd` adding the zero register."
+   ]
   },
   "madd": {
    "summary": "`madd x0, x1, x2, x3`: x0 = x1 × x2 + x3.",
    "url": "https://www.scs.stanford.edu/~zyedidia/arm64/madd.html",
-   "keywords": "multiply add times accumulate"
+   "keywords": "multiply add times accumulate",
+   "title": "Multiply and add",
+   "forms": [
+    [
+     "madd x0, x1, x2, x3",
+     "x0 = x1 * x2 + x3"
+    ]
+   ],
+   "notes": [
+    "Flags unchanged. Typical: NUM = NUM * 10 + digit."
+   ]
   },
   "msub": {
    "summary": "`msub x0, x1, x2, x3`: x0 = x3 − x1 × x2. After `udiv` this gives the remainder.",
    "url": "https://www.scs.stanford.edu/~zyedidia/arm64/msub.html",
-   "keywords": "modulus modulo remainder mod multiply subtract"
+   "keywords": "modulus modulo remainder mod multiply subtract",
+   "title": "Multiply and subtract",
+   "forms": [
+    [
+     "msub x0, x1, x2, x3",
+     "x0 = x3 - x1 * x2"
+    ]
+   ],
+   "notes": [
+    "Flags unchanged.",
+    "The remainder after a division: `udiv x2, x0, x1` then `msub x3, x2, x1, x0` gives x3 = x0 % x1."
+   ]
   },
   "umulh": {
    "summary": "The high 64 bits of the unsigned 128-bit product x1 × x2.",
    "url": "https://www.scs.stanford.edu/~zyedidia/arm64/umulh.html",
-   "keywords": "multiply high unsigned 128 overflow"
+   "keywords": "multiply high unsigned 128 overflow",
+   "title": "Unsigned multiply, high half",
+   "forms": [
+    [
+     "umulh x0, x1, x2",
+     "x0 = bits 64-127 of x1 * x2"
+    ]
+   ],
+   "notes": [
+    "With `mul` for the low half, this gives the full 128-bit product. Not 0 means the product did not fit in 64 bits."
+   ]
   },
   "smulh": {
    "summary": "The high 64 bits of the signed 128-bit product x1 × x2.",
    "url": "https://www.scs.stanford.edu/~zyedidia/arm64/smulh.html",
-   "keywords": "multiply high signed 128 overflow"
+   "keywords": "multiply high signed 128 overflow",
+   "title": "Signed multiply, high half",
+   "forms": [
+    [
+     "smulh x0, x1, x2",
+     "x0 = bits 64-127 of the signed x1 * x2"
+    ]
+   ],
+   "notes": [
+    "The signed counterpart of `umulh`."
+   ]
   },
   "udiv": {
    "summary": "`udiv x0, x1, x2`: x0 = x1 ÷ x2, unsigned, rounded towards zero. Dividing by 0 gives 0, no error. No remainder: use `msub`.",
    "url": "https://www.scs.stanford.edu/~zyedidia/arm64/udiv.html",
-   "keywords": "divide division quotient unsigned"
+   "keywords": "divide division quotient unsigned",
+   "title": "Unsigned divide",
+   "forms": [
+    [
+     "udiv x0, x1, x2",
+     "x0 = x1 / x2"
+    ]
+   ],
+   "notes": [
+    "Rounds towards zero. No constant operand. Flags unchanged.",
+    "**Dividing by 0 gives 0, with no error.**",
+    "No remainder: follow with `msub`."
+   ]
   },
   "sdiv": {
    "summary": "`sdiv x0, x1, x2`: x0 = x1 ÷ x2, signed, rounded towards zero. Dividing by 0 gives 0, no error.",
    "url": "https://www.scs.stanford.edu/~zyedidia/arm64/sdiv.html",
-   "keywords": "divide division quotient signed"
+   "keywords": "divide division quotient signed",
+   "title": "Signed divide",
+   "forms": [
+    [
+     "sdiv x0, x1, x2",
+     "x0 = x1 / x2, both signed"
+    ]
+   ],
+   "notes": [
+    "Rounds towards zero (-7 / 2 = -3). No constant operand. Flags unchanged.",
+    "**Dividing by 0 gives 0, with no error.**"
+   ]
   },
   "and": {
    "summary": "Bitwise AND. Flags unchanged (`ands` sets them).",
    "url": "https://www.scs.stanford.edu/~zyedidia/arm64/and_log_shift.html",
    "immediate": "https://www.scs.stanford.edu/~zyedidia/arm64/and_log_imm.html",
-   "keywords": "and mask bits bitwise"
+   "keywords": "and mask bits bitwise",
+   "title": "Bitwise AND",
+   "forms": [
+    [
+     "and x0, x1, x2",
+     "x0 = x1 AND x2"
+    ],
+    [
+     "and x0, x1, #0xFF",
+     "keep the low 8 bits"
+    ],
+    [
+     "and x0, x1, x2, lsl #4",
+     "x0 = x1 AND (x2 << 4)"
+    ]
+   ],
+   "notes": [
+    "Flags unchanged; `ands` sets them.",
+    "A constant must be a repeating bit pattern (0xFF, 0xF0, 7 …); the assembler says when it is not."
+   ]
   },
   "ands": {
    "summary": "Bitwise AND, setting the flags N and Z. `tst` is this with the result thrown away.",
    "url": "https://www.scs.stanford.edu/~zyedidia/arm64/ands_log_shift.html",
    "immediate": "https://www.scs.stanford.edu/~zyedidia/arm64/ands_log_imm.html",
-   "keywords": "and mask bits flags test"
+   "keywords": "and mask bits flags test",
+   "title": "Bitwise AND and set the flags",
+   "forms": [
+    [
+     "ands x0, x1, x2",
+     "x0 = x1 AND x2"
+    ],
+    [
+     "ands x0, x1, #0xFF",
+     "x0 = low 8 bits of x1"
+    ]
+   ],
+   "notes": [
+    "Sets N and Z (C and V become 0). `tst` is this with the result thrown away."
+   ]
   },
   "orr": {
    "summary": "Bitwise OR.",
    "url": "https://www.scs.stanford.edu/~zyedidia/arm64/orr_log_shift.html",
    "immediate": "https://www.scs.stanford.edu/~zyedidia/arm64/orr_log_imm.html",
-   "keywords": "or bits bitwise set combine"
+   "keywords": "or bits bitwise set combine",
+   "title": "Bitwise OR",
+   "forms": [
+    [
+     "orr x0, x1, x2",
+     "x0 = x1 OR x2"
+    ],
+    [
+     "orr x0, x1, #0x80",
+     "set bit 7"
+    ],
+    [
+     "orr x0, x1, x2, lsl #8",
+     "x0 = x1 OR (x2 << 8)"
+    ]
+   ],
+   "notes": [
+    "Flags unchanged."
+   ]
   },
   "eor": {
    "summary": "Bitwise exclusive OR.",
    "url": "https://www.scs.stanford.edu/~zyedidia/arm64/eor_log_shift.html",
    "immediate": "https://www.scs.stanford.edu/~zyedidia/arm64/eor_log_imm.html",
-   "keywords": "xor exclusive or bits toggle flip"
+   "keywords": "xor exclusive or bits toggle flip",
+   "title": "Bitwise exclusive OR",
+   "forms": [
+    [
+     "eor x0, x1, x2",
+     "x0 = x1 XOR x2"
+    ],
+    [
+     "eor x0, x1, #1",
+     "flip bit 0"
+    ]
+   ],
+   "notes": [
+    "Flags unchanged. `eor x0, x0, x0` gives 0."
+   ]
   },
   "mvn": {
    "summary": "`mvn x0, x1`: every bit of x1 flipped. An alias of `orn` with the zero register.",
    "url": "https://www.scs.stanford.edu/~zyedidia/arm64/mvn_orn_log_shift.html",
-   "keywords": "not invert flip complement bits"
+   "keywords": "not invert flip complement bits",
+   "title": "Bitwise NOT",
+   "forms": [
+    [
+     "mvn x0, x1",
+     "x0 = every bit of x1 flipped"
+    ]
+   ],
+   "notes": [
+    "Flags unchanged. An alias of `orn` with the zero register. For -x1 use `neg`."
+   ]
   },
   "lsl": {
    "summary": "Shift left, zeros shifted in: by a constant (an alias of the bitfield move `ubfm`) or by a register (`lslv`).",
    "url": "https://www.scs.stanford.edu/~zyedidia/arm64/lsl_lslv.html",
    "immediate": "https://www.scs.stanford.edu/~zyedidia/arm64/lsl_ubfm.html",
-   "keywords": "shift left multiply power two"
+   "keywords": "shift left multiply power two",
+   "title": "Shift left",
+   "forms": [
+    [
+     "lsl x0, x1, #3",
+     "x0 = x1 << 3 (x1 * 8)"
+    ],
+    [
+     "lsl x0, x1, x2",
+     "x0 = x1 << x2"
+    ]
+   ],
+   "notes": [
+    "Zeros come in at the bottom. Flags unchanged.",
+    "As an operand of another instruction: `add x0, x1, x2, lsl #3`."
+   ]
   },
   "lsr": {
    "summary": "Shift right, zeros shifted in: by a constant (an alias of `ubfm`) or by a register (`lsrv`).",
    "url": "https://www.scs.stanford.edu/~zyedidia/arm64/lsr_lsrv.html",
    "immediate": "https://www.scs.stanford.edu/~zyedidia/arm64/lsr_ubfm.html",
-   "keywords": "shift right divide power two unsigned"
+   "keywords": "shift right divide power two unsigned",
+   "title": "Shift right, unsigned",
+   "forms": [
+    [
+     "lsr x0, x1, #3",
+     "x0 = x1 >> 3 (x1 / 8)"
+    ],
+    [
+     "lsr x0, x1, x2",
+     "x0 = x1 >> x2"
+    ]
+   ],
+   "notes": [
+    "Zeros come in at the top. Flags unchanged."
+   ]
   },
   "asr": {
    "summary": "Shift right, copies of the sign bit shifted in: by a constant (an alias of `sbfm`) or by a register (`asrv`).",
    "url": "https://www.scs.stanford.edu/~zyedidia/arm64/asr_asrv.html",
    "immediate": "https://www.scs.stanford.edu/~zyedidia/arm64/asr_sbfm.html",
-   "keywords": "shift right arithmetic signed divide"
+   "keywords": "shift right arithmetic signed divide",
+   "title": "Shift right, signed",
+   "forms": [
+    [
+     "asr x0, x1, #3",
+     "x0 = x1 >> 3, keeping the sign"
+    ],
+    [
+     "asr x0, x1, x2",
+     "x0 = x1 >> x2, keeping the sign"
+    ]
+   ],
+   "notes": [
+    "Copies of the sign bit come in at the top. Flags unchanged."
+   ]
   },
   "cmp": {
    "summary": "`cmp a, b`: set the flags of a − b and keep nothing else. An alias of `subs` into the zero register. Follow with `b.eq`, `b.lt`, `b.lo` …",
    "url": "https://www.scs.stanford.edu/~zyedidia/arm64/cmp_subs_addsub_shift.html",
    "immediate": "https://www.scs.stanford.edu/~zyedidia/arm64/cmp_subs_addsub_imm.html",
-   "keywords": "compare equal less greater test if condition"
+   "keywords": "compare equal less greater test if condition",
+   "title": "Compare",
+   "forms": [
+    [
+     "cmp x0, x1",
+     "flags of x0 - x1"
+    ],
+    [
+     "cmp x0, #10",
+     "flags of x0 - 10 (0 to 4095)"
+    ],
+    [
+     "cmp x0, x1, lsl #4",
+     "flags of x0 - x1 * 16"
+    ]
+   ],
+   "notes": [
+    "Changes only the flags. Follow with a conditional jump:",
+    "unsigned: `b.lo` <  `b.ls` <=  `b.hi` >  `b.hs` >=",
+    "signed: `b.lt` <  `b.le` <=  `b.gt` >  `b.ge` >=",
+    "either: `b.eq` =  `b.ne` ≠",
+    "An alias of `subs` into the zero register."
+   ]
   },
   "cmn": {
    "summary": "`cmn a, b`: set the flags of a + b; `cmn x0, #1` tests x0 against −1. An alias of `adds` into the zero register.",
    "url": "https://www.scs.stanford.edu/~zyedidia/arm64/cmn_adds_addsub_shift.html",
    "immediate": "https://www.scs.stanford.edu/~zyedidia/arm64/cmn_adds_addsub_imm.html",
-   "keywords": "negative compare minus"
+   "keywords": "negative compare minus",
+   "title": "Compare negative",
+   "forms": [
+    [
+     "cmn x0, x1",
+     "flags of x0 + x1"
+    ],
+    [
+     "cmn x0, #1",
+     "flags of x0 + 1: equal when x0 is -1"
+    ]
+   ],
+   "notes": [
+    "Changes only the flags. An alias of `adds` into the zero register."
+   ]
   },
   "tst": {
    "summary": "`tst a, b`: set the flags of a AND b; then `b.eq` jumps when no tested bit is set. An alias of `ands` into the zero register.",
    "url": "https://www.scs.stanford.edu/~zyedidia/arm64/tst_ands_log_shift.html",
    "immediate": "https://www.scs.stanford.edu/~zyedidia/arm64/tst_ands_log_imm.html",
-   "keywords": "test bits mask check set"
+   "keywords": "test bits mask check set",
+   "title": "Test bits",
+   "forms": [
+    [
+     "tst x0, #1",
+     "flags of x0 AND 1"
+    ],
+    [
+     "tst x0, x1",
+     "flags of x0 AND x1"
+    ]
+   ],
+   "notes": [
+    "Changes only the flags. Then `b.eq` jumps when none of the tested bits is set, `b.ne` when any is. An alias of `ands` into the zero register."
+   ]
   },
   "b": {
    "summary": "Jump always.",
    "url": "https://www.scs.stanford.edu/~zyedidia/arm64/b_uncond.html",
-   "keywords": "jump goto branch always unconditional"
+   "keywords": "jump goto branch always unconditional",
+   "title": "Jump",
+   "forms": [
+    [
+     "b label",
+     "continue at label"
+    ]
+   ],
+   "notes": [
+    "Always jumps. Flags and registers unchanged."
+   ]
   },
   "b.cond": {
    "summary": "Jump when the condition holds for the flags.",
    "url": "https://www.scs.stanford.edu/~zyedidia/arm64/b_cond.html",
-   "keywords": "jump branch conditional if"
+   "keywords": "jump branch conditional if",
+   "title": "Jump on a condition",
+   "forms": [
+    [
+     "b.eq label",
+     "jump when the flags say equal"
+    ]
+   ],
+   "notes": [
+    "Reads the flags left by `cmp`, `tst`, `subs`, `adds` or a system call."
+   ]
   },
   "bl": {
    "summary": "Call: x30 = the address of the next instruction, then jump. Nothing is pushed.",
    "url": "https://www.scs.stanford.edu/~zyedidia/arm64/bl.html",
-   "keywords": "call subroutine function procedure jump link"
+   "keywords": "call subroutine function procedure jump link",
+   "title": "Call a subroutine",
+   "forms": [
+    [
+     "bl label",
+     "x30 = address of the next instruction; continue at label"
+    ]
+   ],
+   "notes": [
+    "Nothing is pushed: the return address is only in x30.",
+    "A subroutine that itself uses `bl` must save x30 first (`stp x29, x30, [sp, #-16]!`) and restore it before `ret`."
+   ]
   },
   "br": {
    "summary": "Jump to the address in a register.",
    "url": "https://www.scs.stanford.edu/~zyedidia/arm64/br.html",
-   "keywords": "jump register indirect goto address table"
+   "keywords": "jump register indirect goto address table",
+   "title": "Jump to an address in a register",
+   "forms": [
+    [
+     "br x0",
+     "continue at the address in x0"
+    ]
+   ],
+   "notes": [
+    "For jump tables and computed jumps."
+   ]
   },
   "blr": {
    "summary": "Call the address in a register: x30 = the address of the next instruction, then jump.",
    "url": "https://www.scs.stanford.edu/~zyedidia/arm64/blr.html",
-   "keywords": "call register indirect function pointer"
+   "keywords": "call register indirect function pointer",
+   "title": "Call an address in a register",
+   "forms": [
+    [
+     "blr x0",
+     "x30 = address of the next instruction; continue at the address in x0"
+    ]
+   ],
+   "notes": [
+    "Like `bl`, with the target in a register."
+   ]
   },
   "ret": {
    "summary": "Return: jump to the address in x30.",
    "url": "https://www.scs.stanford.edu/~zyedidia/arm64/ret.html",
-   "keywords": "return subroutine function end back"
+   "keywords": "return subroutine function end back",
+   "title": "Return from a subroutine",
+   "forms": [
+    [
+     "ret",
+     "continue at the address in x30"
+    ]
+   ],
+   "notes": [
+    "x30 must hold what `bl` put there. Never return from `_main` on macOS: end with the exit system call."
+   ]
   },
   "cbz": {
    "summary": "`cbz x0, label`: jump when x0 is 0. No `cmp` needed, flags unchanged.",
    "url": "https://www.scs.stanford.edu/~zyedidia/arm64/cbz.html",
-   "keywords": "jump branch if zero null empty"
+   "keywords": "jump branch if zero null empty",
+   "title": "Jump if zero",
+   "forms": [
+    [
+     "cbz x0, label",
+     "jump when x0 is 0"
+    ],
+    [
+     "cbz w0, label",
+     "jump when the low 32 bits are 0"
+    ]
+   ],
+   "notes": [
+    "No `cmp` needed. Flags unchanged."
+   ]
   },
   "cbnz": {
    "summary": "`cbnz x0, label`: jump when x0 is not 0. No `cmp` needed, flags unchanged.",
    "url": "https://www.scs.stanford.edu/~zyedidia/arm64/cbnz.html",
-   "keywords": "jump branch if not zero nonzero loop countdown"
+   "keywords": "jump branch if not zero nonzero loop countdown",
+   "title": "Jump if not zero",
+   "forms": [
+    [
+     "cbnz x0, label",
+     "jump when x0 is not 0"
+    ],
+    [
+     "cbnz w0, label",
+     "jump when the low 32 bits are not 0"
+    ]
+   ],
+   "notes": [
+    "No `cmp` needed. Flags unchanged. The usual end of a countdown loop."
+   ]
   },
   "tbz": {
    "summary": "`tbz x0, #5, label`: jump when bit 5 of x0 is 0.",
    "url": "https://www.scs.stanford.edu/~zyedidia/arm64/tbz.html",
-   "keywords": "jump branch test bit zero clear"
+   "keywords": "jump branch test bit zero clear",
+   "title": "Jump if a bit is 0",
+   "forms": [
+    [
+     "tbz x0, #5, label",
+     "jump when bit 5 of x0 is 0"
+    ]
+   ],
+   "notes": [
+    "Bit 0 is the lowest. Flags unchanged."
+   ]
   },
   "tbnz": {
    "summary": "`tbnz x0, #5, label`: jump when bit 5 of x0 is 1.",
    "url": "https://www.scs.stanford.edu/~zyedidia/arm64/tbnz.html",
-   "keywords": "jump branch test bit set one"
+   "keywords": "jump branch test bit set one",
+   "title": "Jump if a bit is 1",
+   "forms": [
+    [
+     "tbnz x0, #5, label",
+     "jump when bit 5 of x0 is 1"
+    ]
+   ],
+   "notes": [
+    "Bit 0 is the lowest. `tbnz x0, #63, label` jumps when x0 is negative. Flags unchanged."
+   ]
   },
   "csel": {
    "summary": "`csel x0, x1, x2, eq`: x0 = x1 when the condition holds, else x2. No jump.",
    "url": "https://www.scs.stanford.edu/~zyedidia/arm64/csel.html",
-   "keywords": "select choose conditional ternary min max without branch"
+   "keywords": "select choose conditional ternary min max without branch",
+   "title": "Choose one of two registers",
+   "forms": [
+    [
+     "csel x0, x1, x2, eq",
+     "x0 = x1 if equal, else x2"
+    ]
+   ],
+   "notes": [
+    "Reads the flags; no jump. Minimum of two: `cmp x1, x2` then `csel x0, x1, x2, lo`."
+   ]
   },
   "cset": {
    "summary": "`cset x0, lt`: x0 = 1 when the condition holds, else 0. An alias of `csinc` with the condition inverted.",
    "url": "https://www.scs.stanford.edu/~zyedidia/arm64/cset_csinc.html",
-   "keywords": "set flag boolean condition true false one zero"
+   "keywords": "set flag boolean condition true false one zero",
+   "title": "Set to 1 or 0",
+   "forms": [
+    [
+     "cset x0, eq",
+     "x0 = 1 if equal, else 0"
+    ]
+   ],
+   "notes": [
+    "Reads the flags; no jump. An alias of `csinc` with the condition inverted."
+   ]
   },
   "ldr": {
    "summary": "Load 8 bytes into an x register or 4 into a w register (upper half becomes 0) from memory. `ldr x0, =value` loads a constant stored near the code.",
    "url": "https://www.scs.stanford.edu/~zyedidia/arm64/ldr_imm_gen.html",
-   "keywords": "load read fetch get memory value pointer dereference constant literal"
+   "keywords": "load read fetch get memory value pointer dereference constant literal",
+   "title": "Load from memory",
+   "forms": [
+    [
+     "ldr x0, [x1]",
+     "x0 = the 8 bytes at address x1"
+    ],
+    [
+     "ldr w0, [x1]",
+     "4 bytes; upper half of x0 becomes 0"
+    ],
+    [
+     "ldr x0, [x1, #16]",
+     "from address x1 + 16"
+    ],
+    [
+     "ldr x0, [x1, x2]",
+     "from address x1 + x2"
+    ],
+    [
+     "ldr x0, [x1, x2, lsl #3]",
+     "from x1 + x2 * 8: entry x2 of a table"
+    ],
+    [
+     "ldr x0, [x1, #16]!",
+     "x1 = x1 + 16 first, then load"
+    ],
+    [
+     "ldr x0, [x1], #16",
+     "load, then x1 = x1 + 16"
+    ],
+    [
+     "ldr x0, =0x123456789",
+     "x0 = any 64-bit constant"
+    ]
+   ],
+   "notes": [
+    "Fills the whole register. Flags unchanged."
+   ]
   },
   "ldrb": {
    "summary": "Load 1 byte from memory; the rest of the register becomes 0.",
    "url": "https://www.scs.stanford.edu/~zyedidia/arm64/ldrb_imm.html",
-   "keywords": "load read fetch get memory byte char character text"
+   "keywords": "load read fetch get memory byte char character text",
+   "title": "Load one byte",
+   "forms": [
+    [
+     "ldrb w0, [x1]",
+     "w0 = the byte at address x1; the rest becomes 0"
+    ],
+    [
+     "ldrb w0, [x1, #4]",
+     "from address x1 + 4"
+    ],
+    [
+     "ldrb w0, [x1, x2]",
+     "from address x1 + x2"
+    ],
+    [
+     "ldrb w0, [x1], #1",
+     "load, then x1 = x1 + 1"
+    ],
+    [
+     "ldrb w0, [x1, #-1]!",
+     "x1 = x1 - 1 first, then load"
+    ]
+   ],
+   "notes": [
+    "The way to read text. Takes a w register; the upper 56 bits of x0 become 0."
+   ]
   },
   "ldrh": {
    "summary": "Load 2 bytes from memory; the rest of the register becomes 0.",
    "url": "https://www.scs.stanford.edu/~zyedidia/arm64/ldrh_imm.html",
-   "keywords": "load read memory halfword short two bytes"
+   "keywords": "load read memory halfword short two bytes",
+   "title": "Load two bytes",
+   "forms": [
+    [
+     "ldrh w0, [x1]",
+     "w0 = the 2 bytes at address x1; the rest becomes 0"
+    ],
+    [
+     "ldrh w0, [x1, x2, lsl #1]",
+     "entry x2 of a table of 2-byte values"
+    ],
+    [
+     "ldrh w0, [x1], #2",
+     "load, then x1 = x1 + 2"
+    ]
+   ],
+   "notes": [
+    "Low byte first in memory."
+   ]
   },
   "ldrsb": {
    "summary": "Load 1 byte from memory as a signed number, sign-extended.",
    "url": "https://www.scs.stanford.edu/~zyedidia/arm64/ldrsb_imm.html",
-   "keywords": "load read memory signed byte"
+   "keywords": "load read memory signed byte",
+   "title": "Load one byte, signed",
+   "forms": [
+    [
+     "ldrsb x0, [x1]",
+     "x0 = the byte at x1 as a signed number (-128 to 127)"
+    ],
+    [
+     "ldrsb x0, [x1], #1",
+     "load, then x1 = x1 + 1"
+    ]
+   ],
+   "notes": [
+    "The rest of the register is filled with the byte's top bit."
+   ]
   },
   "ldrsh": {
    "summary": "Load 2 bytes from memory as a signed number, sign-extended.",
    "url": "https://www.scs.stanford.edu/~zyedidia/arm64/ldrsh_imm.html",
-   "keywords": "load read memory signed halfword short"
+   "keywords": "load read memory signed halfword short",
+   "title": "Load two bytes, signed",
+   "forms": [
+    [
+     "ldrsh x0, [x1]",
+     "x0 = the 2 bytes at x1 as a signed number"
+    ],
+    [
+     "ldrsh x0, [x1, x2, lsl #1]",
+     "entry x2 of a table of 2-byte values"
+    ]
+   ],
+   "notes": [
+    "The rest of the register is filled with the value's top bit."
+   ]
   },
   "ldrsw": {
    "summary": "Load 4 bytes from memory as a signed number, sign-extended to 64 bits.",
    "url": "https://www.scs.stanford.edu/~zyedidia/arm64/ldrsw_imm.html",
-   "keywords": "load read memory signed word int"
+   "keywords": "load read memory signed word int",
+   "title": "Load four bytes, signed",
+   "forms": [
+    [
+     "ldrsw x0, [x1]",
+     "x0 = the 4 bytes at x1 as a signed number"
+    ],
+    [
+     "ldrsw x0, [x1, x2, lsl #2]",
+     "entry x2 of a table of 4-byte values"
+    ]
+   ],
+   "notes": [
+    "The upper 32 bits are filled with the value's top bit. (`ldr w0` fills them with 0.)"
+   ]
   },
   "str": {
    "summary": "Store 8 bytes of an x register, or 4 of a w register, to memory.",
    "url": "https://www.scs.stanford.edu/~zyedidia/arm64/str_imm_gen.html",
-   "keywords": "store write save put memory value pointer"
+   "keywords": "store write save put memory value pointer",
+   "title": "Store to memory",
+   "forms": [
+    [
+     "str x0, [x1]",
+     "the 8 bytes at address x1 = x0"
+    ],
+    [
+     "str w0, [x1]",
+     "the 4 bytes at x1 = low half of x0"
+    ],
+    [
+     "str x0, [x1, #16]",
+     "at address x1 + 16"
+    ],
+    [
+     "str x0, [x1, x2, lsl #3]",
+     "at x1 + x2 * 8: entry x2 of a table"
+    ],
+    [
+     "str x0, [x1, #-16]!",
+     "x1 = x1 - 16 first, then store"
+    ],
+    [
+     "str x0, [x1], #8",
+     "store, then x1 = x1 + 8"
+    ]
+   ],
+   "notes": [
+    "The first operand is the value, the bracket is where it goes. A constant cannot be stored directly, except zero: `str xzr, [x1]`."
+   ]
   },
   "strb": {
    "summary": "Store the low byte of a register to memory.",
    "url": "https://www.scs.stanford.edu/~zyedidia/arm64/strb_imm.html",
-   "keywords": "store write save put memory byte char character text"
+   "keywords": "store write save put memory byte char character text",
+   "title": "Store one byte",
+   "forms": [
+    [
+     "strb w0, [x1]",
+     "the byte at address x1 = low byte of x0"
+    ],
+    [
+     "strb w0, [x1], #1",
+     "store, then x1 = x1 + 1"
+    ],
+    [
+     "strb w0, [x1, #-1]!",
+     "x1 = x1 - 1 first, then store"
+    ],
+    [
+     "strb wzr, [x1]",
+     "store a zero byte"
+    ]
+   ],
+   "notes": [
+    "Only one byte of memory changes. Takes a w register."
+   ]
   },
   "strh": {
    "summary": "Store the low 2 bytes of a register to memory.",
    "url": "https://www.scs.stanford.edu/~zyedidia/arm64/strh_imm.html",
-   "keywords": "store write save memory halfword short two bytes"
+   "keywords": "store write save memory halfword short two bytes",
+   "title": "Store two bytes",
+   "forms": [
+    [
+     "strh w0, [x1]",
+     "the 2 bytes at address x1 = low 2 bytes of x0"
+    ],
+    [
+     "strh w0, [x1, x2, lsl #1]",
+     "entry x2 of a table of 2-byte values"
+    ]
+   ],
+   "notes": [
+    "Low byte first in memory."
+   ]
   },
   "ldp": {
    "summary": "Load two registers from memory at once (address and address + 8). With `[sp], #16` it is the pop of a pair.",
    "url": "https://www.scs.stanford.edu/~zyedidia/arm64/ldp_gen.html",
-   "keywords": "pop load read pair two registers stack restore"
+   "keywords": "pop load read pair two registers stack restore",
+   "title": "Load a pair of registers",
+   "forms": [
+    [
+     "ldp x0, x1, [x2]",
+     "x0 = 8 bytes at x2, x1 = 8 bytes at x2 + 8"
+    ],
+    [
+     "ldp x0, x1, [x2, #16]",
+     "from x2 + 16 and x2 + 24"
+    ],
+    [
+     "ldp x29, x30, [sp], #16",
+     "pop: load both, then sp = sp + 16"
+    ]
+   ],
+   "notes": [
+    "The pop of two registers. Offsets are multiples of 8."
+   ]
   },
   "stp": {
    "summary": "Store two registers to memory at once. With `[sp, #-16]!` it is the push of a pair.",
    "url": "https://www.scs.stanford.edu/~zyedidia/arm64/stp_gen.html",
-   "keywords": "push store write pair two registers stack save"
+   "keywords": "push store write pair two registers stack save",
+   "title": "Store a pair of registers",
+   "forms": [
+    [
+     "stp x0, x1, [x2]",
+     "8 bytes at x2 = x0, 8 bytes at x2 + 8 = x1"
+    ],
+    [
+     "stp x0, x1, [x2, #16]",
+     "at x2 + 16 and x2 + 24"
+    ],
+    [
+     "stp x29, x30, [sp, #-16]!",
+     "push: sp = sp - 16, then store both"
+    ]
+   ],
+   "notes": [
+    "The push of two registers. sp must stay a multiple of 16, which is why registers are pushed in pairs."
+   ]
   },
   "adr": {
    "summary": "The address of a nearby label (within 1 MiB), in one instruction.",
    "url": "https://www.scs.stanford.edu/~zyedidia/arm64/adr.html",
-   "keywords": "address label pointer near"
+   "keywords": "address label pointer near",
+   "title": "Address of a nearby label",
+   "forms": [
+    [
+     "adr x0, label",
+     "x0 = the address of label"
+    ]
+   ],
+   "notes": [
+    "Only for labels within 1 MiB, in practice labels in the code. For `.data` and `.bss` use `adrp` and `add`."
+   ]
   },
   "adrp": {
    "summary": "The address of the 4 KiB page a label is in; `add …, label@PAGEOFF` completes it.",
    "url": "https://www.scs.stanford.edu/~zyedidia/arm64/adrp.html",
-   "keywords": "address label pointer page data bss buffer"
+   "keywords": "address label pointer page data bss buffer",
+   "title": "Address of a label's page",
+   "forms": [
+    [
+     "adrp x0, label@PAGE",
+     "x0 = the address of the 4 KiB page label is in"
+    ]
+   ],
+   "notes": [
+    "Always followed by `add x0, x0, label@PAGEOFF`, which adds the place within the page. The pair gives the label's address."
+   ]
   },
   "svc": {
    "summary": "System call: asks the macOS kernel to do the call whose number is in x16, with arguments in x0, x1 … Carry set afterwards means it failed. The `#0x80` is only a convention: macOS ignores the number.",
    "url": "https://www.scs.stanford.edu/~zyedidia/arm64/svc.html",
-   "keywords": "system call syscall kernel os operating exit read write open print file"
+   "keywords": "system call syscall kernel os operating exit read write open print file",
+   "title": "System call",
+   "forms": [
+    [
+     "svc #0x80",
+     "ask the kernel to do call number x16"
+    ]
+   ],
+   "notes": [
+    "Before: the call number in x16, arguments in x0, x1, x2 …",
+    "After: the result in x0. Carry set means it failed and x0 is an error number (`b.cs`).",
+    "exit 1 · read 3 · write 4 · open 5 · close 6 · mmap 197",
+    "The `#0x80` is only a convention: macOS ignores the number."
+   ]
   },
   "nop": {
    "summary": "Do nothing.",
    "url": "https://www.scs.stanford.edu/~zyedidia/arm64/nop.html",
-   "keywords": "nothing no operation wait"
+   "keywords": "nothing no operation wait",
+   "title": "No operation",
+   "forms": [
+    [
+     "nop",
+     "do nothing"
+    ]
+   ],
+   "notes": [
+    "Takes one instruction's time and space."
+   ]
   }
  },
  "directives": {
