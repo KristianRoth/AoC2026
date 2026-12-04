@@ -59,6 +59,8 @@ _main:
     mov     x2, #BUFFER_SIZE
     svc     #0x80
 
+    push    xzr, xzr
+
     mov     x20, #0                     ; MAX_NUM_1   = 0
     mov     x21, #0                     ; MAX_COUNT_1 = 0
     mov     x22, #0                     ; MAX_NUM_2   = 0
@@ -67,31 +69,29 @@ _main:
     mov     x25, #0                     ; MAX_COUNT_3 = 0
 
     adr_of  x1, buffer                  ; x1 = *buffer
+    mov     x2, #'\n'                   ; set break char for parse_num_ending_in
+    adr_of  x3, counts                  ; x1 = *counts
+
+
 buffer_loop:
     ldr     x9, [x1]                    ; x9 = buffer[n]
-    cbz     x9, buffer_loop_end         ; if buffer at end break
-    mov     x2, #'\n'                   ; set break char for parse_num_ending_in
+    cbz     x9, buffer_loop_end         ; if buffer at end
+    mov     x2, #'\n'
     bl      parse_num_ending_in         ; x0 = parsein(buffer.split('\n')[0])
-    push    x1, x29                     ; store buffer location to stack
-
-    adr_of  x1, counts                  ; x1 = *counts
-count_loop:
-    ldp     x9, x10, [x1], #16          ; x9 = id, x10 = count
-    cmp     x9, x0
-    b.eq    found_count                 ; if id == id found
-    cbz     x9, found_count             ; if not found add to end
-    b       count_loop
-found_count:
-    add     x10, x10, #1                ; increment count
-    stp     x0, x10, [x1, #-16]         ; store new count
-    pop     x1, x29                     ; restore pointer to buffer
+    ldrb    w9, [x3, x0]                ; w9 = counts[x0]
+    cbnz    w9, not_new                 ; if count != 0 do not record id
+    push    x0, x0                      ; record ID as seen
+not_new:
+    add     x9, x9, #1                  ; increment count
+    strb    w9, [x3, x0]                ; store new count
     b       buffer_loop
 buffer_loop_end:
 
     adr_of  x1, counts                  ; x1 = *counts
 max_loop:
-    ldp     x9, x10, [x1], #16          ; x9 = id, x10 = count
+    pop     x9, x29                     ; x9 = ID
     cbz     x9, max_loop_end            ; if counts done break
+    ldrb    w10, [x1, x9]               ; x10 = count
 
     cmp     x10, x21
     b.lo    second_largest              ; if count < largest jump next check
@@ -259,4 +259,4 @@ buffer:
 num_buffer:
     .space  NUM_BUFFER_SIZE
 counts:
-    .space  COUNTS_SIZE*16
+    .space  COUNTS_SIZE
